@@ -1,25 +1,76 @@
-import { DatabaseSync } from 'node:sqlite';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
+import { createRequire } from 'node:module';
+import os from 'node:os';
 import path from 'node:path';
 
-const DATA_DIR = path.resolve(process.cwd(), 'data');
-if (!fs.existsSync(DATA_DIR)) {
-  fs.mkdirSync(DATA_DIR, { recursive: true });
+export interface SqliteStatementLike {
+  get: (...params: unknown[]) => unknown;
+  all: (...params: unknown[]) => unknown[];
+  run: (...params: unknown[]) => { changes: number | bigint; lastInsertRowid: number | bigint };
 }
 
-const DB_PATH = path.join(DATA_DIR, 'cbt.sqlite');
-export const db = new DatabaseSync(DB_PATH);
+export interface SqliteDbLike {
+  exec: (sql: string) => void;
+  prepare: (sql: string) => SqliteStatementLike;
+}
 
-// Optimasi performa konkuren untuk 100+ peserta bersamaan
-db.exec(`
-  PRAGMA journal_mode = WAL;
-  PRAGMA synchronous = NORMAL;
-  PRAGMA busy_timeout = 5000;
-  PRAGMA foreign_keys = ON;
-`);
+const noopStmt: SqliteStatementLike = {
+  get: () => undefined,
+  all: () => [],
+  run: () => ({ changes: 0, lastInsertRowid: 0 }),
+};
+
+const noopDb: SqliteDbLike = {
+  exec: () => undefined,
+  prepare: () => noopStmt,
+};
+
+function createSafeSqliteDb(): { instance: SqliteDbLike; available: boolean } {
+  try {
+    const require = createRequire(import.meta.url);
+    const sqliteModule = require('node:sqlite') as {
+      DatabaseSync: new (location: string) => SqliteDbLike;
+    };
+
+    const isServerless = Boolean(
+      process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME || process.env.NETLIFY
+    );
+    const DATA_DIR = isServerless
+      ? path.join(os.tmpdir(), 'madrasahcbt-data')
+      : path.resolve(process.cwd(), 'data');
+
+    if (!fs.existsSync(DATA_DIR)) {
+      fs.mkdirSync(DATA_DIR, { recursive: true });
+    }
+
+    const DB_PATH = path.join(DATA_DIR, 'cbt.sqlite');
+    const instance = new sqliteModule.DatabaseSync(DB_PATH);
+
+    // Optimasi performa konkuren untuk 100+ peserta bersamaan
+    instance.exec(`
+      PRAGMA journal_mode = WAL;
+      PRAGMA synchronous = NORMAL;
+      PRAGMA busy_timeout = 5000;
+      PRAGMA foreign_keys = ON;
+    `);
+
+    return { instance, available: true };
+  } catch (err) {
+    console.warn(
+      '[MadrasahCBT] Fallback SQLite lokal dinonaktifkan pada runtime ini; pastikan Supabase PostgreSQL aktif:',
+      err instanceof Error ? err.message : err
+    );
+    return { instance: noopDb, available: false };
+  }
+}
+
+const { instance: sqliteInstance, available: sqliteAvailable } = createSafeSqliteDb();
+export const db: SqliteDbLike = sqliteInstance;
+export const isLocalSqliteAvailable = sqliteAvailable;
 
 export function initSchema(): void {
+  if (!sqliteAvailable) return;
   db.exec(`
     CREATE TABLE IF NOT EXISTS institution_settings (
       id INTEGER PRIMARY KEY CHECK (id = 1),
@@ -150,6 +201,8 @@ export function initSchema(): void {
 }
 
 export function seedInitialData(): void {
+  if (!sqliteAvailable) return;
+
   const instRow = db.prepare('SELECT id FROM institution_settings WHERE id = 1').get();
   if (!instRow) {
     db.prepare(`
@@ -208,7 +261,6 @@ export function seedInitialData(): void {
     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   `);
 
-  // Soal Matematika dengan KaTeX
   insertQuestion.run(
     crypto.randomUUID(),
     examMathId,
@@ -284,7 +336,6 @@ export function seedInitialData(): void {
     20
   );
 
-  // Soal Fisika & Biologi dengan Gambar Stimulus + KaTeX
   insertQuestion.run(
     crypto.randomUUID(),
     examScienceId,
@@ -345,7 +396,6 @@ export function seedInitialData(): void {
     25
   );
 
-  // Soal Kimia (Draft)
   insertQuestion.run(
     crypto.randomUUID(),
     examChemId,
@@ -376,7 +426,6 @@ export function seedInitialData(): void {
     50
   );
 
-  // Peserta Awal
   const insertParticipant = db.prepare(`
     INSERT INTO participants (id, exam_number, full_name, class_name, is_active, created_at)
     VALUES (?, ?, ?, ?, 1, ?)
@@ -396,10 +445,13 @@ export function seedInitialData(): void {
   insertParticipant.run(p5, '2026-005', 'Bima Sakti Wibowo', 'XII IPS 1', now);
   insertParticipant.run(p6, '2026-006', 'Zahra Khairunnisa', 'XII IPS 1', now);
 
-  // Contoh 2 hasil ujian selesai agar dashboard monitoring langsung informatif
   const s5 = crypto.randomUUID();
   const s6 = crypto.randomUUID();
-  const qIds = (db.prepare('SELECT id FROM questions WHERE exam_id = ? ORDER BY question_number ASC').all(examMathId) as Array<{ id: string }>).map(q => q.id);
+  const qIds = (
+    db.prepare('SELECT id FROM questions WHERE exam_id = ? ORDER BY question_number ASC').all(examMathId) as Array<{
+      id: string;
+    }>
+  ).map((q) => q.id);
 
   db.prepare(`
     INSERT INTO exam_sessions (id, exam_id, participant_id, session_token, question_order_json, start_time, end_time, expires_at, status, violations_count, ip_address)

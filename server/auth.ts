@@ -6,7 +6,14 @@ const EPHEMERAL_SECRET = crypto.randomBytes(32).toString('hex');
 
 function getSigningSecret(): string {
   const envSecret = process.env.SESSION_SECRET?.trim();
-  return envSecret && envSecret.length >= 16 ? envSecret : EPHEMERAL_SECRET;
+  if (envSecret && envSecret.length >= 16) return envSecret;
+
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
+  if (serviceKey && serviceKey.length >= 16) {
+    return crypto.createHmac('sha256', 'madrasahcbt-serverless-session-v1').update(serviceKey).digest('hex');
+  }
+
+  return EPHEMERAL_SECRET;
 }
 
 export function hashPin(pin: string): string {

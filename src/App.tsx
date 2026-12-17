@@ -4,6 +4,7 @@
  */
 
 import React, { useCallback, useEffect, useState } from 'react';
+import { Loader2 } from 'lucide-react';
 import type {
   DeveloperProfile,
   ExamResultSummary,
@@ -27,6 +28,34 @@ type AppRoute =
   | 'admin-login'
   | 'admin-dashboard';
 
+const PUBLIC_CACHE_KEY = 'madrasahcbt:public_bootstrap_v1';
+
+interface PublicBootstrapCache {
+  institution?: InstitutionInfo;
+  developerProfile?: DeveloperProfile;
+  publicExams?: PublicExam[];
+}
+
+function readPublicCache(): PublicBootstrapCache | null {
+  try {
+    const raw = window.localStorage.getItem(PUBLIC_CACHE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as PublicBootstrapCache;
+    return parsed && typeof parsed === 'object' ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+function writePublicCache(patch: PublicBootstrapCache): void {
+  try {
+    const current = readPublicCache() || {};
+    window.localStorage.setItem(PUBLIC_CACHE_KEY, JSON.stringify({ ...current, ...patch }));
+  } catch {
+    // Abaikan jika storage penuh / diblokir browser
+  }
+}
+
 const DEFAULT_INSTITUTION: InstitutionInfo = {
   schoolName: 'MAN 1 Kota Bandung',
   logoUrl: '/src/assets/images/school_crest_logo_1797471608425.jpg',
@@ -46,10 +75,18 @@ const DEFAULT_DEVELOPER: DeveloperProfile = {
 };
 
 function AppContent() {
+  const [initialCache] = useState<PublicBootstrapCache | null>(() => readPublicCache());
+  const [isInitialLoading, setIsInitialLoading] = useState<boolean>(() => !initialCache?.institution);
   const [route, setRoute] = useState<AppRoute>('student-login');
-  const [institution, setInstitution] = useState<InstitutionInfo>(DEFAULT_INSTITUTION);
-  const [developerProfile, setDeveloperProfile] = useState<DeveloperProfile>(DEFAULT_DEVELOPER);
-  const [publicExams, setPublicExams] = useState<PublicExam[]>([]);
+  const [institution, setInstitution] = useState<InstitutionInfo>(
+    () => initialCache?.institution || DEFAULT_INSTITUTION
+  );
+  const [developerProfile, setDeveloperProfile] = useState<DeveloperProfile>(
+    () => initialCache?.developerProfile || DEFAULT_DEVELOPER
+  );
+  const [publicExams, setPublicExams] = useState<PublicExam[]>(
+    () => initialCache?.publicExams || []
+  );
   const [studentSession, setStudentSession] = useState<StudentSessionPayload | null>(null);
   const [examResult, setExamResult] = useState<ExamResultSummary | null>(null);
   const [adminToken, setAdminToken] = useState<string | null>(null);
@@ -58,21 +95,34 @@ function AppContent() {
   const loadPublicData = useCallback(async () => {
     try {
       const [instRes, devRes, examsRes] = await Promise.all([
-        fetch('/api/public/institution'),
-        fetch('/api/public/developer'),
-        fetch('/api/public/exams'),
+        fetch('/api/public/institution', { cache: 'no-store' }),
+        fetch('/api/public/developer', { cache: 'no-store' }),
+        fetch('/api/public/exams', { cache: 'no-store' }),
       ]);
+
+      const nextCache: PublicBootstrapCache = {};
       if (instRes.ok) {
-        setInstitution(await instRes.json());
+        const instData = (await instRes.json()) as InstitutionInfo;
+        setInstitution(instData);
+        nextCache.institution = instData;
       }
       if (devRes.ok) {
-        setDeveloperProfile(await devRes.json());
+        const devData = (await devRes.json()) as DeveloperProfile;
+        setDeveloperProfile(devData);
+        nextCache.developerProfile = devData;
       }
       if (examsRes.ok) {
-        setPublicExams(await examsRes.json());
+        const examsData = (await examsRes.json()) as PublicExam[];
+        setPublicExams(examsData);
+        nextCache.publicExams = examsData;
+      }
+      if (Object.keys(nextCache).length > 0) {
+        writePublicCache(nextCache);
       }
     } catch {
-      // Gunakan fallback default jika server sedang restart
+      // Gunakan data cache / fallback default jika server tidak terjangkau
+    } finally {
+      setIsInitialLoading(false);
     }
   }, []);
 
@@ -126,6 +176,15 @@ function AppContent() {
     loadPublicData();
   };
 
+  if (isInitialLoading) {
+    return (
+      <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center p-6 text-slate-600 gap-3">
+        <Loader2 className="w-7 h-7 animate-spin text-emerald-700" />
+        <p className="text-sm font-medium">Memuat portal ujian...</p>
+      </div>
+    );
+  }
+
   if (route === 'student-exam' && studentSession) {
     return (
       <ExamWorkspacePage
@@ -173,8 +232,14 @@ function AppContent() {
         adminToken={adminToken}
         institution={institution}
         developer={developerProfile}
-        onInstitutionUpdated={(next) => setInstitution(next)}
-        onDeveloperUpdated={(next) => setDeveloperProfile(next)}
+        onInstitutionUpdated={(next) => {
+          setInstitution(next);
+          writePublicCache({ institution: next });
+        }}
+        onDeveloperUpdated={(next) => {
+          setDeveloperProfile(next);
+          writePublicCache({ developerProfile: next });
+        }}
         onLogout={handleAdminLogout}
         onSwitchToStudentPortal={() => {
           setRoute('student-login');

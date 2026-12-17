@@ -473,12 +473,14 @@ export async function getInstitution(): Promise<InstitutionData> {
 
   const inst = db
     .prepare('SELECT school_name, logo_url, academic_year, exam_event_name FROM institution_settings WHERE id = 1')
-    .get() as { school_name: string; logo_url: string | null; academic_year: string; exam_event_name: string };
+    .get() as
+    | { school_name: string; logo_url: string | null; academic_year: string; exam_event_name: string }
+    | undefined;
   return {
-    schoolName: inst.school_name,
-    logoUrl: inst.logo_url,
-    academicYear: inst.academic_year,
-    examEventName: inst.exam_event_name,
+    schoolName: inst?.school_name || DEFAULT_INSTITUTION_ROW.school_name,
+    logoUrl: inst ? inst.logo_url : DEFAULT_INSTITUTION_ROW.logo_url,
+    academicYear: inst?.academic_year || DEFAULT_INSTITUTION_ROW.academic_year,
+    examEventName: inst?.exam_event_name || DEFAULT_INSTITUTION_ROW.exam_event_name,
   };
 }
 
