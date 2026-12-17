@@ -1,0 +1,337 @@
+@import "tailwindcss";
+@import "katex/dist/katex.min.css";
+
+@theme {
+  --font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  body {
+    font-family: var(--font-sans);
+    background-color: #f8fafc;
+    color: #0f172a;
+    transition: background-color 180ms ease, color 180ms ease;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Proteksi Anti-Select pada lembar soal ujian */
+.cbt-exam-protected {
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* Penyesuaian tampilan KaTeX agar seimbang dengan teks soal */
+.katex-display {
+  margin: 0.75rem 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.25rem 0;
+}
+
+.katex {
+  font-size: 1.05em;
+}
+
+/* ============================================================================
+   TEMA WARNA KEDUA: HIJAU GELAP / HITAM (Obsidian Emerald Dark Theme)
+   Aktif saat <html data-theme="dark">
+   ============================================================================ */
+html[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+html[data-theme="dark"] body {
+  background-color: #060b08;
+  color: #ecfdf5;
+}
+
+/* Canvas & Card Surfaces */
+html[data-theme="dark"] .bg-slate-50,
+html[data-theme="dark"] .bg-slate-50\/80,
+html[data-theme="dark"] .bg-slate-50\/50 {
+  background-color: #08100c;
+}
+
+html[data-theme="dark"] .bg-white,
+html[data-theme="dark"] .bg-white\/95,
+html[data-theme="dark"] .bg-white\/90 {
+  background-color: #0d1812;
+}
+
+html[data-theme="dark"] .bg-slate-100,
+html[data-theme="dark"] .bg-slate-100\/80 {
+  background-color: #13221a;
+}
+
+html[data-theme="dark"] .bg-slate-200 {
+  background-color: #1b3125;
+}
+
+html[data-theme="dark"] .bg-slate-900 {
+  background-color: #050907;
+}
+
+html[data-theme="dark"] .bg-slate-800 {
+  background-color: #0f1d16;
+}
+
+/* Emerald Tinted Surfaces */
+html[data-theme="dark"] .bg-emerald-50,
+html[data-theme="dark"] .bg-emerald-50\/90,
+html[data-theme="dark"] .bg-emerald-50\/80,
+html[data-theme="dark"] .bg-emerald-50\/70,
+html[data-theme="dark"] .bg-emerald-50\/60,
+html[data-theme="dark"] .bg-emerald-50\/50 {
+  background-color: #0f291e;
+}
+
+html[data-theme="dark"] .bg-emerald-100 {
+  background-color: #143728;
+}
+
+/* Status Tinted Surfaces (Amber, Red, Blue) */
+html[data-theme="dark"] .bg-amber-50 {
+  background-color: #241b07;
+}
+
+html[data-theme="dark"] .bg-amber-100 {
+  background-color: #35270b;
+}
+
+html[data-theme="dark"] .bg-red-50 {
+  background-color: #271012;
+}
+
+html[data-theme="dark"] .bg-red-100 {
+  background-color: #3a1619;
+}
+
+html[data-theme="dark"] .bg-blue-50 {
+  background-color: #0e1e33;
+}
+
+html[data-theme="dark"] .bg-blue-100 {
+  background-color: #142a47;
+}
+
+/* Hover States */
+html[data-theme="dark"] .hover\:bg-slate-50:hover,
+html[data-theme="dark"] .hover\:bg-slate-50\/80:hover {
+  background-color: #13231b;
+}
+
+html[data-theme="dark"] .hover\:bg-slate-100:hover {
+  background-color: #182b21;
+}
+
+html[data-theme="dark"] .hover\:bg-slate-200:hover {
+  background-color: #1f372a;
+}
+
+html[data-theme="dark"] .hover\:bg-emerald-50:hover {
+  background-color: #133325;
+}
+
+html[data-theme="dark"] .hover\:bg-amber-100:hover {
+  background-color: #35270b;
+}
+
+html[data-theme="dark"] .hover\:bg-amber-200:hover {
+  background-color: #46330e;
+}
+
+html[data-theme="dark"] .hover\:bg-red-50:hover {
+  background-color: #341417;
+}
+
+/* Borders */
+html[data-theme="dark"] .border-slate-100 {
+  border-color: #15261d;
+}
+
+html[data-theme="dark"] .border-slate-200 {
+  border-color: #1e3529;
+}
+
+html[data-theme="dark"] .border-slate-300 {
+  border-color: #294637;
+}
+
+html[data-theme="dark"] .border-emerald-100 {
+  border-color: #173a29;
+}
+
+html[data-theme="dark"] .border-emerald-200 {
+  border-color: #1e4d37;
+}
+
+html[data-theme="dark"] .border-emerald-300 {
+  border-color: #266347;
+}
+
+html[data-theme="dark"] .border-amber-200 {
+  border-color: #594110;
+}
+
+html[data-theme="dark"] .border-amber-300,
+html[data-theme="dark"] .border-amber-400 {
+  border-color: #7c5814;
+}
+
+html[data-theme="dark"] .border-red-200,
+html[data-theme="dark"] .border-red-300 {
+  border-color: #6b2226;
+}
+
+html[data-theme="dark"] .border-blue-200,
+html[data-theme="dark"] .border-blue-300 {
+  border-color: #1f4473;
+}
+
+html[data-theme="dark"] .divide-slate-100 > :not(:last-child),
+html[data-theme="dark"] .divide-slate-200 > :not(:last-child) {
+  border-color: #1b3025;
+}
+
+/* Typography Hierarchy */
+html[data-theme="dark"] .text-slate-900,
+html[data-theme="dark"] .text-slate-800 {
+  color: #ecfdf5;
+}
+
+html[data-theme="dark"] .text-slate-700 {
+  color: #cbe5d6;
+}
+
+html[data-theme="dark"] .text-slate-600 {
+  color: #a3c4b2;
+}
+
+html[data-theme="dark"] .text-slate-500 {
+  color: #82a592;
+}
+
+html[data-theme="dark"] .text-slate-400 {
+  color: #658875;
+}
+
+html[data-theme="dark"] .hover\:text-slate-900:hover,
+html[data-theme="dark"] .hover\:text-slate-800:hover {
+  color: #ffffff;
+}
+
+html[data-theme="dark"] .text-emerald-900,
+html[data-theme="dark"] .text-emerald-800 {
+  color: #a7f3d0;
+}
+
+html[data-theme="dark"] .text-emerald-700 {
+  color: #6ee7b7;
+}
+
+html[data-theme="dark"] .text-emerald-600 {
+  color: #34d399;
+}
+
+html[data-theme="dark"] .text-amber-950,
+html[data-theme="dark"] .text-amber-900,
+html[data-theme="dark"] .text-amber-800,
+html[data-theme="dark"] .text-amber-700 {
+  color: #fde68a;
+}
+
+html[data-theme="dark"] .text-red-900,
+html[data-theme="dark"] .text-red-800,
+html[data-theme="dark"] .text-red-700,
+html[data-theme="dark"] .text-red-600 {
+  color: #fecaca;
+}
+
+html[data-theme="dark"] .text-blue-900,
+html[data-theme="dark"] .text-blue-800,
+html[data-theme="dark"] .text-blue-700 {
+  color: #bfdbfe;
+}
+
+/* Preserve crisp white text on solid accent buttons & badges */
+html[data-theme="dark"] .bg-emerald-600,
+html[data-theme="dark"] .bg-emerald-700,
+html[data-theme="dark"] .bg-emerald-800,
+html[data-theme="dark"] .bg-emerald-900,
+html[data-theme="dark"] .bg-blue-600,
+html[data-theme="dark"] .bg-red-600,
+html[data-theme="dark"] .bg-amber-600,
+html[data-theme="dark"] .bg-slate-900 {
+  color: #ffffff;
+}
+
+html[data-theme="dark"] .bg-slate-900 .text-slate-300 {
+  color: #a7c9b6;
+}
+
+html[data-theme="dark"] .bg-slate-900 .text-slate-400 {
+  color: #84aa95;
+}
+
+/* Form Controls */
+html[data-theme="dark"] input:not([type="checkbox"]):not([type="radio"]),
+html[data-theme="dark"] select,
+html[data-theme="dark"] textarea {
+  background-color: #09120d;
+  border-color: #233f30;
+  color: #ecfdf5;
+}
+
+html[data-theme="dark"] input::placeholder,
+html[data-theme="dark"] textarea::placeholder {
+  color: #5f816f;
+}
+
+html[data-theme="dark"] input:focus:not([type="checkbox"]):not([type="radio"]),
+html[data-theme="dark"] select:focus,
+html[data-theme="dark"] textarea:focus {
+  border-color: #10b981;
+}
+
+/* Tables */
+html[data-theme="dark"] thead,
+html[data-theme="dark"] th {
+  background-color: #112019;
+  color: #bfe0cd;
+}
+
+html[data-theme="dark"] .katex {
+  color: inherit;
+}
+
+/* Scrollbars in dark emerald theme */
+html[data-theme="dark"] ::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+html[data-theme="dark"] ::-webkit-scrollbar-track {
+  background: #08100c;
+}
+
+html[data-theme="dark"] ::-webkit-scrollbar-thumb {
+  background: #1f392c;
+  border-radius: 9999px;
+}
+
+html[data-theme="dark"] ::-webkit-scrollbar-thumb:hover {
+  background: #2b4f3d;
+}

@@ -1,0 +1,6 @@
+{
+  "name": "MadrasahCBT - Aplikasi Ujian Berbasis Komputer",
+  "description": "Sistem Computer Based Test (CBT) Online untuk Sekolah dan Madrasah dengan proteksi anti-kecurangan, dukungan rumus matematika KaTeX, unggah gambar, import/export Excel & PDF.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
